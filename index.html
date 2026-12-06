@@ -152,11 +152,12 @@
       </div>
       <div class="flex items-center gap-2.5">
         <button id="open-admin-btn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-2.5 py-1 rounded-md transition text-xs font-medium">
-          <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-          <span>আবেদন তালিকা (<span id="submission-count" class="font-inter">0</span>)</span>
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>আবেদন তালিকা</span>
+          <span id="submission-count" class="hidden font-inter">0</span>
         </button>
         <button id="open-settings-btn" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 px-2.5 py-1 rounded-md transition text-xs font-semibold">
-          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>তথ্য এডিট</span>
         </button>
       </div>
@@ -939,9 +940,38 @@
           <input id="set-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-inter" />
           <p class="text-[11px] text-slate-500 mt-1">অভিভাবকদের আবেদন আপনার Google Sheet-এ পেতে Apps Script Web App লিংক এখানে বসান।</p>
         </div>
+        <div>
+          <label for="set-admin-pin" class="block font-semibold text-slate-700 mb-1">অফিস অ্যাডমিন পিন (PIN)</label>
+          <input id="set-admin-pin" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-inter" />
+          <p class="text-[11px] text-slate-500 mt-1">আবেদন তালিকা ও তথ্য এডিট সুরক্ষিত রাখতে পিন পরিবর্তন করতে পারেন।</p>
+        </div>
         <div class="pt-2 flex justify-end gap-2">
           <button id="cancel-settings-btn" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">বাতিল</button>
           <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative">
+      <button id="close-pin-modal" type="button" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="বন্ধ করুন">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2.5 mb-2">
+        <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">বিদ্যালয় অফিস লগইন</h3>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">এই অংশটি শুধুমাত্র বিদ্যালয় কর্তৃপক্ষের জন্য। প্রবেশ করতে গোপন পিন (PIN) দিন।</p>
+      <form id="pin-form" class="space-y-3">
+        <input id="pin-input" type="password" inputmode="numeric" required placeholder="পিন লিখুন" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-inter focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <p id="pin-error-msg" class="hidden text-xs font-semibold text-rose-600">ভুল পিন! অনুগ্রহ করে সঠিক স্কুল পিন দিন।</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancel-pin-btn" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">প্রবেশ করুন</button>
         </div>
       </form>
     </div>
@@ -987,11 +1017,15 @@
       deadline: '৩১ ডিসেম্বর ২০২৬',
       showDeadline: false,
       appsScriptUrl: 'https://script.google.com/macros/s/AKfycbx2tUwxMZoR5_70Cw37jWUFFCzL-m2ZrfhzmFR_zoFfddJjUpggXlcjCIB1pV6-cb0/exec',
+      adminPin: '2027',
       code: '১০৭০১০৯০৪'
     };
 
     let schoolConfig = { ...defaultConfig, ...safeGet('kpps_admission_config_2027', {}) };
     if (!schoolConfig.appsScriptUrl) schoolConfig.appsScriptUrl = defaultConfig.appsScriptUrl;
+    if (!schoolConfig.adminPin) schoolConfig.adminPin = defaultConfig.adminPin;
+    let isAdminUnlocked = false;
+    let pendingAdminAction = null;
     let submissions = safeGet('kpps_admission_submissions_2027', []);
 
     // Exact 2027 Class-wise Birth Date Ranges from the user's age chart
@@ -1580,17 +1614,54 @@
       document.getElementById('admission-form').scrollIntoView({ behavior: 'smooth' });
     });
 
+    // PIN Gate
+    const pinModal = document.getElementById('pin-modal');
+    const pinInput = document.getElementById('pin-input');
+    const pinError = document.getElementById('pin-error-msg');
+    function requireAdminPin(actionCallback) {
+      if (isAdminUnlocked) {
+        actionCallback();
+        return;
+      }
+      pendingAdminAction = actionCallback;
+      pinInput.value = '';
+      pinError.classList.add('hidden');
+      pinModal.classList.remove('hidden');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+    const closePinModal = () => {
+      pinModal.classList.add('hidden');
+      pendingAdminAction = null;
+    };
+    document.getElementById('close-pin-modal').addEventListener('click', closePinModal);
+    document.getElementById('cancel-pin-btn').addEventListener('click', closePinModal);
+    document.getElementById('pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = pinInput.value.trim();
+      if (entered === (schoolConfig.adminPin || defaultConfig.adminPin)) {
+        isAdminUnlocked = true;
+        const cb = pendingAdminAction;
+        pinModal.classList.add('hidden');
+        pendingAdminAction = null;
+        if (cb) cb();
+      } else {
+        pinError.classList.remove('hidden');
+      }
+    });
+
     // Settings Modal
     const settingsModal = document.getElementById('settings-modal');
-    document.getElementById('open-settings-btn').addEventListener('click', () => {
+    function openSettingsModal() {
       document.getElementById('set-name').value = schoolConfig.name;
       document.getElementById('set-address').value = schoolConfig.address;
       document.getElementById('set-phone').value = schoolConfig.phone;
       document.getElementById('set-deadline').value = schoolConfig.deadline;
       document.getElementById('set-show-deadline').checked = Boolean(schoolConfig.showDeadline);
       document.getElementById('set-script-url').value = schoolConfig.appsScriptUrl || '';
+      document.getElementById('set-admin-pin').value = schoolConfig.adminPin || defaultConfig.adminPin;
       settingsModal.classList.remove('hidden');
-    });
+    }
+    document.getElementById('open-settings-btn').addEventListener('click', () => requireAdminPin(openSettingsModal));
     const closeSettings = () => settingsModal.classList.add('hidden');
     document.getElementById('close-settings-modal').addEventListener('click', closeSettings);
     document.getElementById('cancel-settings-btn').addEventListener('click', closeSettings);
@@ -1604,7 +1675,8 @@
         phone: document.getElementById('set-phone').value.trim(),
         deadline: document.getElementById('set-deadline').value.trim(),
         showDeadline: document.getElementById('set-show-deadline').checked,
-        appsScriptUrl: document.getElementById('set-script-url').value.trim()
+        appsScriptUrl: document.getElementById('set-script-url').value.trim(),
+        adminPin: document.getElementById('set-admin-pin').value.trim() || defaultConfig.adminPin
       };
       safeSet('kpps_admission_config_2027', schoolConfig);
       applySchoolConfig();
@@ -1614,7 +1686,7 @@
     // Admin Modal
     const adminModal = document.getElementById('admin-modal');
     const adminListContainer = document.getElementById('admin-list-container');
-    document.getElementById('open-admin-btn').addEventListener('click', async () => {
+    async function openAdminListModal() {
       adminModal.classList.remove('hidden');
       if (schoolConfig.appsScriptUrl && schoolConfig.appsScriptUrl.startsWith('https://')) {
         adminListContainer.innerHTML = `<div class="text-center py-8 text-emerald-700 text-sm font-semibold">Google Sheet থেকে অনলাইন আবেদনগুলো লোড হচ্ছে...</div>`;
@@ -1653,7 +1725,9 @@
           </div>
         `).join('');
       }
-    });
+    }
+
+    document.getElementById('open-admin-btn').addEventListener('click', () => requireAdminPin(openAdminListModal));
 
     adminListContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('.view-booklet-btn');
