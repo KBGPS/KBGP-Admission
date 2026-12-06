@@ -216,7 +216,7 @@
     />
     <div class="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-900/85 to-emerald-900/65"></div>
 
-    <div class="relative max-w-6xl mx-auto px-4 py-12 sm:py-16">
+    <div class="relative max-w-6xl mx-auto px-4 py-10 sm:py-12">
       <div class="max-w-3xl">
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <span class="inline-flex items-center gap-2 bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
@@ -295,10 +295,30 @@
   </section>
 
   <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 py-12 space-y-12">
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- Main Navigation Tabs -->
+    <div id="main-tabs" class="scroll-mt-20 bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-wrap gap-2 no-print" role="tablist">
+      <button type="button" data-tab="admission-form" class="main-tab-btn flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow-sm transition">
+        <i data-lucide="file-edit" class="w-4 h-4"></i>
+        <span>ভর্তি আবেদন ফর্ম</span>
+      </button>
+      <button type="button" data-tab="age-table" class="main-tab-btn flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+        <i data-lucide="calendar-range" class="w-4 h-4"></i>
+        <span>ভর্তির বয়সসীমা</span>
+      </button>
+      <button type="button" data-tab="rules" class="main-tab-btn flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>নিয়মাবলি ও কাগজপত্র</span>
+      </button>
+      <button type="button" data-tab="notices" class="main-tab-btn flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+        <i data-lucide="bell" class="w-4 h-4"></i>
+        <span>নোটিশ বোর্ড</span>
+      </button>
+    </div>
 
     <!-- Notice Board Section -->
-    <section id="notices" class="scroll-mt-20 no-print">
+    <section id="notices" class="tab-panel hidden scroll-mt-20 no-print">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">সর্বশেষ আপডেট</span>
@@ -317,7 +337,7 @@
     </section>
 
     <!-- Age Limit Section -->
-    <section id="age-table" class="scroll-mt-20 no-print">
+    <section id="age-table" class="tab-panel hidden scroll-mt-20 no-print">
       <div class="mb-5">
         <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-md">২০২৭ শিক্ষাবর্ষ</span>
         <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">শ্রেণিভিত্তিক ভর্তির জন্য জন্মতারিখের সময়সীমা</h2>
@@ -359,7 +379,7 @@
     </section>
 
     <!-- Admission Rules & Checklist Section -->
-    <section id="rules" class="scroll-mt-20 no-print">
+    <section id="rules" class="tab-panel hidden scroll-mt-20 no-print">
       <div class="mb-5">
         <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md">নির্দেশিকা</span>
         <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">ভর্তি সংক্রান্ত গুরুত্বপূর্ণ নির্দেশাবলি ও কাগজপত্র</h2>
@@ -436,7 +456,7 @@
     </section>
 
     <!-- Online Admission Form Section -->
-    <section id="admission-form" class="scroll-mt-20">
+    <section id="admission-form" class="tab-panel scroll-mt-20">
       <div class="mb-6 no-print">
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">অনলাইন আবেদন</span>
         <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">ভর্তি আবেদন ফর্ম — শিক্ষাবর্ষ ২০২৭ খ্রিঃ</h2>
@@ -1581,7 +1601,52 @@
       document.getElementById('print-booklet-area').innerHTML = sheet1 + sheet2;
     }
 
+    // Main Tab Switching
+    function activateTab(tabId, shouldScroll = false) {
+      const panels = document.querySelectorAll('.tab-panel');
+      const btns = document.querySelectorAll('.main-tab-btn');
+      let matched = false;
+      panels.forEach(p => {
+        if (p.id === tabId) {
+          p.classList.remove('hidden');
+          matched = true;
+        } else {
+          p.classList.add('hidden');
+        }
+      });
+      if (!matched) return;
+      btns.forEach(b => {
+        const isTarget = b.dataset.tab === tabId;
+        b.classList.toggle('bg-emerald-700', isTarget);
+        b.classList.toggle('text-white', isTarget);
+        b.classList.toggle('font-bold', isTarget);
+        b.classList.toggle('shadow-sm', isTarget);
+        b.classList.toggle('text-slate-700', !isTarget);
+        b.classList.toggle('hover:bg-slate-100', !isTarget);
+        b.classList.toggle('font-semibold', !isTarget);
+      });
+      if (shouldScroll) {
+        const tabsBar = document.getElementById('main-tabs');
+        if (tabsBar) tabsBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.getElementById('main-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.main-tab-btn');
+      if (!btn) return;
+      activateTab(btn.dataset.tab, false);
+    });
+
+    document.querySelectorAll('a[href="#notices"], a[href="#age-table"], a[href="#rules"], a[href="#admission-form"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').slice(1);
+        activateTab(targetId, true);
+      });
+    });
+
     function showBookletView(record) {
+      activateTab('admission-form', false);
       document.getElementById('form-wrapper').classList.add('hidden');
       document.getElementById('receipt-app-id').textContent = record.appId;
       renderBooklet(record);
