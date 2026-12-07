@@ -433,6 +433,18 @@
                 <label for="fatherPhone" class="block text-sm font-semibold text-slate-700 mb-1">পিতার / যোগাযোগের মোবাইল নম্বর <span class="text-rose-600">*</span></label>
                 <input type="tel" id="fatherPhone" required maxlength="11" inputmode="tel" placeholder="017XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-inter focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
               </div>
+              <div>
+                <label for="fatherEducation" class="block text-sm font-semibold text-slate-700 mb-1">পিতার শিক্ষাগত যোগ্যতা</label>
+                <input type="text" id="fatherEducation" placeholder="যেমন: এসএসসি / এইচএসসি / স্নাতক" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
+              </div>
+              <div>
+                <label for="fatherOccupation" class="block text-sm font-semibold text-slate-700 mb-1">পিতার পেশা</label>
+                <input type="text" id="fatherOccupation" placeholder="যেমন: কৃষি / ব্যবসা / চাকরি" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
+              </div>
+              <div>
+                <label for="fatherIncome" class="block text-sm font-semibold text-slate-700 mb-1">পিতার মাসিক আয় (টাকা)</label>
+                <input type="text" id="fatherIncome" inputmode="numeric" placeholder="যেমন: ১৫,০০০" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-inter focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
+              </div>
 
               <div>
                 <label for="motherName" class="block text-sm font-semibold text-slate-700 mb-1">মাতার নাম (বাংলায়) <span class="text-rose-600">*</span></label>
@@ -446,6 +458,18 @@
                 <label for="motherPhone" class="block text-sm font-semibold text-slate-700 mb-1">মাতার মোবাইল নম্বর (যদি থাকে)</label>
                 <input type="tel" id="motherPhone" maxlength="11" inputmode="tel" placeholder="01XXXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-inter focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
               </div>
+              <div>
+                <label for="motherEducation" class="block text-sm font-semibold text-slate-700 mb-1">মাতার শিক্ষাগত যোগ্যতা</label>
+                <input type="text" id="motherEducation" placeholder="যেমন: অষ্টম / এসএসসি / এইচএসসি" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
+              </div>
+              <div>
+                <label for="motherOccupation" class="block text-sm font-semibold text-slate-700 mb-1">মাতার পেশা</label>
+                <input type="text" id="motherOccupation" placeholder="যেমন: গৃহিণী / শিক্ষিকা / ব্যবসা" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
+              </div>
+              <div>
+                <label for="motherIncome" class="block text-sm font-semibold text-slate-700 mb-1">মাতার মাসিক আয় (টাকা)</label>
+                <input type="text" id="motherIncome" inputmode="numeric" placeholder="প্রযোজ্য না হলে ০" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-inter focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none" />
+              </div>
             </div>
           </div>
 
@@ -455,20 +479,73 @@
               <i data-lucide="map-pin" class="w-4 h-4 text-emerald-700"></i>
               ৪. ঠিকানা ও আইনানুগ অভিভাবক (প্রযোজ্য ক্ষেত্রে)
             </h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="presentAddress" class="block text-sm font-semibold text-slate-700 mb-1">বর্তমান ঠিকানা (গ্রাম, ডাকঘর, উপজেলা, জেলা) <span class="text-rose-600">*</span></label>
-                <textarea id="presentAddress" required rows="2" placeholder="গ্রাম: কাঁঠালবাড়ী, ডাকঘর: জুম্মাহাট, উপজেলা: উলিপুর, জেলা: কুড়িগ্রাম" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none"></textarea>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- বর্তমান ঠিকানা -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <p class="text-sm font-bold text-emerald-900">বর্তমান ঠিকানা <span class="text-rose-600">*</span></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="presentVillage" class="block text-xs font-semibold text-slate-700 mb-1">গ্রাম / পাড়া <span class="text-rose-600">*</span></label>
+                    <input type="text" id="presentVillage" required placeholder="যেমন: কাঁঠালবাড়ী" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="presentUnion" class="block text-xs font-semibold text-slate-700 mb-1">ইউনিয়ন / পৌরসভা <span class="text-rose-600">*</span></label>
+                    <input type="text" id="presentUnion" required placeholder="যেমন: দলদলিয়া" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="presentWard" class="block text-xs font-semibold text-slate-700 mb-1">ওয়ার্ড নং <span class="text-rose-600">*</span></label>
+                    <input type="text" id="presentWard" required placeholder="যেমন: ০৫" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="presentPost" class="block text-xs font-semibold text-slate-700 mb-1">ডাকঘর <span class="text-rose-600">*</span></label>
+                    <input type="text" id="presentPost" required placeholder="যেমন: জুম্মাহাট" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="presentUpazila" class="block text-xs font-semibold text-slate-700 mb-1">উপজেলা <span class="text-rose-600">*</span></label>
+                    <input type="text" id="presentUpazila" required value="উলিপুর" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="presentDistrict" class="block text-xs font-semibold text-slate-700 mb-1">জেলা <span class="text-rose-600">*</span></label>
+                    <input type="text" id="presentDistrict" required value="কুড়িগ্রাম" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                </div>
               </div>
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label for="permanentAddress" class="block text-sm font-semibold text-slate-700">স্থায়ী ঠিকানা</label>
-                  <label class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-medium cursor-pointer">
+
+              <!-- স্থায়ী ঠিকানা -->
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-sm font-bold text-slate-800">স্থায়ী ঠিকানা</p>
+                  <label class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-semibold cursor-pointer">
                     <input type="checkbox" id="sameAddressChk" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
                     <span>বর্তমান ঠিকানার অনুরূপ</span>
                   </label>
                 </div>
-                <textarea id="permanentAddress" rows="2" placeholder="স্থায়ী ঠিকানা লিখুন" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-none"></textarea>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="permVillage" class="block text-xs font-semibold text-slate-700 mb-1">গ্রাম / পাড়া</label>
+                    <input type="text" id="permVillage" placeholder="গ্রাম / পাড়া" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="permUnion" class="block text-xs font-semibold text-slate-700 mb-1">ইউনিয়ন / পৌরসভা</label>
+                    <input type="text" id="permUnion" placeholder="ইউনিয়ন / পৌরসভা" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="permWard" class="block text-xs font-semibold text-slate-700 mb-1">ওয়ার্ড নং</label>
+                    <input type="text" id="permWard" placeholder="ওয়ার্ড নং" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="permPost" class="block text-xs font-semibold text-slate-700 mb-1">ডাকঘর</label>
+                    <input type="text" id="permPost" placeholder="ডাকঘর" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="permUpazila" class="block text-xs font-semibold text-slate-700 mb-1">উপজেলা</label>
+                    <input type="text" id="permUpazila" placeholder="উপজেলা" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                  <div>
+                    <label for="permDistrict" class="block text-xs font-semibold text-slate-700 mb-1">জেলা</label>
+                    <input type="text" id="permDistrict" placeholder="জেলা" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white outline-none focus:border-emerald-600" />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -903,9 +980,13 @@
 
     // Same Address Checkbox
     document.getElementById('sameAddressChk').addEventListener('change', (e) => {
-      const perm = document.getElementById('permanentAddress');
       if (e.target.checked) {
-        perm.value = document.getElementById('presentAddress').value;
+        document.getElementById('permVillage').value = document.getElementById('presentVillage').value;
+        document.getElementById('permUnion').value = document.getElementById('presentUnion').value;
+        document.getElementById('permWard').value = document.getElementById('presentWard').value;
+        document.getElementById('permPost').value = document.getElementById('presentPost').value;
+        document.getElementById('permUpazila').value = document.getElementById('presentUpazila').value;
+        document.getElementById('permDistrict').value = document.getElementById('presentDistrict').value;
       }
     });
 
@@ -941,9 +1022,8 @@
     });
 
     function generateAppId() {
-      const num = String(submissions.length + 1).padStart(3, '0');
-      const rnd = String(Math.floor(10 + Math.random() * 89));
-      return `KGP-2027-${num}${rnd}`;
+      const num = String(submissions.length + 1).padStart(5, '0');
+      return `KBGPS2027${num}`;
     }
 
     // Compact, clean A4 Landscape 2-Sheet Printable Booklet (no clipping, no scattered gaps)
@@ -1015,11 +1095,11 @@
               <div class="booklet-sec-hdr">২. পিতা ও মাতার তথ্য</div>
               <table class="booklet-tbl" style="margin-bottom:6px;">
                 <tr><td class="lbl">পিতার নাম:</td><td style="font-weight:700;">${esc(r.fatherName)}</td></tr>
-                <tr><td class="lbl">পিতার এনআইডি:</td><td class="font-inter">${esc(r.fatherNid || '—')}</td></tr>
-                <tr><td class="lbl">পিতার মোবাইল:</td><td class="font-inter" style="font-weight:700;">${esc(r.fatherPhone)}</td></tr>
+                <tr><td class="lbl">পিতার এনআইডি ও মোবাইল:</td><td class="font-inter">${esc(r.fatherNid || '—')} | <strong>${esc(r.fatherPhone)}</strong></td></tr>
+                <tr><td class="lbl">পিতার যোগ্যতা, পেশা ও আয়:</td><td>${esc(r.fatherEducation || '—')} | ${esc(r.fatherOccupation || '—')} | ${esc(r.fatherIncome ? r.fatherIncome + ' টাকা' : '—')}</td></tr>
                 <tr><td class="lbl">মাতার নাম:</td><td style="font-weight:700;">${esc(r.motherName)}</td></tr>
-                <tr><td class="lbl">মাতার এনআইডি:</td><td class="font-inter">${esc(r.motherNid || '—')}</td></tr>
-                <tr><td class="lbl">মাতার মোবাইল:</td><td class="font-inter">${esc(r.motherPhone || '—')}</td></tr>
+                <tr><td class="lbl">মাতার এনআইডি ও মোবাইল:</td><td class="font-inter">${esc(r.motherNid || '—')} | ${esc(r.motherPhone || '—')}</td></tr>
+                <tr><td class="lbl">মাতার যোগ্যতা, পেশা ও আয়:</td><td>${esc(r.motherEducation || '—')} | ${esc(r.motherOccupation || '—')} | ${esc(r.motherIncome ? r.motherIncome + ' টাকা' : '—')}</td></tr>
               </table>
 
               <div class="booklet-sec-hdr">৩. আইনানুগ অভিভাবক ও পূর্ববর্তী বিদ্যালয়</div>
@@ -1141,6 +1221,22 @@
       const today = new Date();
       const applyDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
 
+      const pVil = document.getElementById('presentVillage').value.trim();
+      const pUni = document.getElementById('presentUnion').value.trim();
+      const pWard = document.getElementById('presentWard').value.trim();
+      const pPost = document.getElementById('presentPost').value.trim();
+      const pUpa = document.getElementById('presentUpazila').value.trim();
+      const pDist = document.getElementById('presentDistrict').value.trim();
+      const presentAddress = `গ্রাম: ${pVil}, ইউনিয়ন: ${pUni}, ওয়ার্ড: ${pWard}, ডাকঘর: ${pPost}, উপজেলা: ${pUpa}, জেলা: ${pDist}`;
+
+      const pmVil = document.getElementById('permVillage').value.trim() || pVil;
+      const pmUni = document.getElementById('permUnion').value.trim() || pUni;
+      const pmWard = document.getElementById('permWard').value.trim() || pWard;
+      const pmPost = document.getElementById('permPost').value.trim() || pPost;
+      const pmUpa = document.getElementById('permUpazila').value.trim() || pUpa;
+      const pmDist = document.getElementById('permDistrict').value.trim() || pDist;
+      const permanentAddress = `গ্রাম: ${pmVil}, ইউনিয়ন: ${pmUni}, ওয়ার্ড: ${pmWard}, ডাকঘর: ${pmPost}, উপজেলা: ${pmUpa}, জেলা: ${pmDist}`;
+
       const record = {
         appId: generateAppId(),
         applyDate,
@@ -1155,11 +1251,17 @@
         fatherName: document.getElementById('fatherName').value.trim(),
         fatherNid: document.getElementById('fatherNid').value.trim(),
         fatherPhone: document.getElementById('fatherPhone').value.trim(),
+        fatherEducation: document.getElementById('fatherEducation').value.trim(),
+        fatherOccupation: document.getElementById('fatherOccupation').value.trim(),
+        fatherIncome: document.getElementById('fatherIncome').value.trim(),
         motherName: document.getElementById('motherName').value.trim(),
         motherNid: document.getElementById('motherNid').value.trim(),
         motherPhone: document.getElementById('motherPhone').value.trim(),
-        presentAddress: document.getElementById('presentAddress').value.trim(),
-        permanentAddress: document.getElementById('permanentAddress').value.trim() || document.getElementById('presentAddress').value.trim(),
+        motherEducation: document.getElementById('motherEducation').value.trim(),
+        motherOccupation: document.getElementById('motherOccupation').value.trim(),
+        motherIncome: document.getElementById('motherIncome').value.trim(),
+        presentAddress,
+        permanentAddress,
         guardianName: document.getElementById('guardianName').value.trim(),
         guardianRelation: document.getElementById('guardianRelation').value.trim(),
         guardianPhone: document.getElementById('guardianPhone').value.trim(),
@@ -1172,24 +1274,28 @@
       btn.disabled = true;
       btn.innerHTML = '<span>সংরক্ষণ করা হচ্ছে...</span>';
 
-      submissions.unshift(record);
-      safeSetStorage(SUBMISSIONS_KEY, submissions);
-      applyConfigToUI();
-
       if (appConfig.appsScriptUrl) {
         try {
-          await fetch(appConfig.appsScriptUrl, {
+          const res = await fetch(appConfig.appsScriptUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(record)
           });
-          showToast('আবেদন সফলভাবে গুগল শিটে সংরক্ষিত হয়েছে!');
+          const resData = await res.json();
+          if (resData && resData.appId) {
+            record.appId = resData.appId;
+          }
+          showToast(`আবেদন সফলভাবে গুগল শিটে সংরক্ষিত হয়েছে! (ফরম নং: ${record.appId})`);
         } catch (err) {
           showToast('স্থানীয়ভাবে সংরক্ষিত হয়েছে, তবে গুগল শিটে পাঠাতে সমস্যা হয়েছে।', 'warn');
         }
       } else {
         showToast('আবেদন ফর্ম তৈরি হয়েছে!');
       }
+
+      submissions.unshift(record);
+      safeSetStorage(SUBMISSIONS_KEY, submissions);
+      applyConfigToUI();
 
       btn.disabled = false;
       btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>আবেদন সাবমিট ও প্রিন্ট ফরম তৈরি করুন</span>';
