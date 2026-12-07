@@ -211,8 +211,8 @@
           <span>আবেদন তালিকা</span>
           <span id="submission-count" class="bg-emerald-950/60 px-1.5 py-0.5 rounded text-[11px] font-inter">0</span>
         </button>
-        <button id="open-settings-btn" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 px-2.5 py-1 rounded-md transition text-xs font-semibold">
-          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+        <button id="open-settings-btn" type="button" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 px-2.5 py-1 rounded-md transition text-xs font-semibold" title="অ্যাডমিন পিন দিয়ে লক করা">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           <span>তথ্য এডিট</span>
         </button>
       </div>
@@ -626,6 +626,56 @@
 
         </div>
       </form>
+
+      <!-- Submit Result Page (Success / Failure) -->
+      <div id="submit-result-page" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 text-center max-w-2xl mx-auto my-4 space-y-6">
+        <!-- Success View -->
+        <div id="result-success-box" class="hidden space-y-5">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-2xl sm:text-3xl font-bold text-emerald-800">ধন্যবাদ!</h3>
+            <p class="text-base sm:text-lg font-medium text-slate-700">আপনার আবেদনটি সফলভাবে জমা হয়েছে। স্কুলে জমা দেওয়ার জন্য ফরমটি ডাউনলোড করুন।</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-slate-700 space-y-1 max-w-md mx-auto">
+            <p>ফরম নম্বর: <strong id="res-app-id" class="font-inter text-emerald-900 text-base"></strong></p>
+            <p>শিক্ষার্থীর নাম: <strong id="res-student-name"></strong></p>
+            <p>ভর্তিচ্ছু শ্রেণি: <strong id="res-target-class"></strong></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button type="button" id="result-download-btn" class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white px-7 py-3 rounded-xl text-sm sm:text-base font-bold shadow-md transition">
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span>ফরমটি ডাউনলোড / প্রিন্ট করুন</span>
+            </button>
+            <button type="button" id="result-new-form-btn" class="inline-flex items-center gap-2 border border-slate-300 hover:bg-slate-100 text-slate-700 px-5 py-3 rounded-xl text-sm font-semibold transition">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>নতুন আবেদন করুন</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Failure View -->
+        <div id="result-error-box" class="hidden space-y-5">
+          <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+            <i data-lucide="x-circle" class="w-10 h-10"></i>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-2xl sm:text-3xl font-bold text-rose-700">দুঃখিত!</h3>
+            <p class="text-base sm:text-lg font-medium text-slate-700">দুঃখিত, আপনার তথ্য সাবমিট সফল হয়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button type="button" id="result-retry-btn" class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>আবার সাবমিট করুন</span>
+            </button>
+            <button type="button" id="result-back-btn" class="inline-flex items-center gap-2 border border-slate-300 hover:bg-slate-100 text-slate-700 px-5 py-3 rounded-xl text-sm font-semibold transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>ফর্মে ফিরে যান</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: Age Table -->
@@ -1274,6 +1324,16 @@
       btn.disabled = true;
       btn.innerHTML = '<span>সংরক্ষণ করা হচ্ছে...</span>';
 
+      lastSubmittedRecord = record;
+      await processSubmission(record);
+    });
+
+    let lastSubmittedRecord = null;
+
+    async function processSubmission(record) {
+      const btn = document.getElementById('submitBtn');
+      let isSuccess = false;
+
       if (appConfig.appsScriptUrl) {
         try {
           const res = await fetch(appConfig.appsScriptUrl, {
@@ -1281,26 +1341,77 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(record)
           });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const resData = await res.json();
-          if (resData && resData.appId) {
-            record.appId = resData.appId;
+          if (resData && resData.status === 'ok') {
+            if (resData.appId) record.appId = resData.appId;
+            isSuccess = true;
           }
-          showToast(`আবেদন সফলভাবে গুগল শিটে সংরক্ষিত হয়েছে! (ফরম নং: ${record.appId})`);
         } catch (err) {
-          showToast('স্থানীয়ভাবে সংরক্ষিত হয়েছে, তবে গুগল শিটে পাঠাতে সমস্যা হয়েছে।', 'warn');
+          isSuccess = false;
         }
       } else {
-        showToast('আবেদন ফর্ম তৈরি হয়েছে!');
+        isSuccess = false;
       }
-
-      submissions.unshift(record);
-      safeSetStorage(SUBMISSIONS_KEY, submissions);
-      applyConfigToUI();
 
       btn.disabled = false;
       btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>আবেদন সাবমিট ও প্রিন্ট ফরম তৈরি করুন</span>';
+
+      document.getElementById('admissionForm').classList.add('hidden');
+      const resultPage = document.getElementById('submit-result-page');
+      const successBox = document.getElementById('result-success-box');
+      const errorBox = document.getElementById('result-error-box');
+      resultPage.classList.remove('hidden');
+
+      if (isSuccess) {
+        submissions.unshift(record);
+        safeSetStorage(SUBMISSIONS_KEY, submissions);
+        applyConfigToUI();
+        document.getElementById('res-app-id').textContent = record.appId;
+        document.getElementById('res-student-name').textContent = record.studentNameBn;
+        document.getElementById('res-target-class').textContent = record.targetClass;
+        successBox.classList.remove('hidden');
+        errorBox.classList.add('hidden');
+        showToast(`ধন্যবাদ! আবেদন সফল হয়েছে (ফরম নং: ${record.appId})`);
+      } else {
+        successBox.classList.add('hidden');
+        errorBox.classList.remove('hidden');
+        showToast('দুঃখিত! আবেদন সাবমিট করা যায়নি।', 'error');
+      }
+
       if (window.lucide) lucide.createIcons();
-      openPrintModal(record);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('result-download-btn').addEventListener('click', () => {
+      if (lastSubmittedRecord) openPrintModal(lastSubmittedRecord);
+    });
+
+    document.getElementById('result-new-form-btn').addEventListener('click', () => {
+      document.getElementById('admissionForm').reset();
+      uploadedPhotoDataUrl = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('photoPlaceholder').classList.remove('hidden');
+      document.getElementById('age-check-box').classList.add('hidden');
+      document.getElementById('submit-result-page').classList.add('hidden');
+      document.getElementById('admissionForm').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('result-retry-btn').addEventListener('click', async () => {
+      if (!lastSubmittedRecord) return;
+      const retryBtn = document.getElementById('result-retry-btn');
+      retryBtn.disabled = true;
+      retryBtn.textContent = 'পুনরায় চেষ্টা করা হচ্ছে...';
+      await processSubmission(lastSubmittedRecord);
+      retryBtn.disabled = false;
+      retryBtn.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i><span>আবার সাবমিট করুন</span>';
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('result-back-btn').addEventListener('click', () => {
+      document.getElementById('submit-result-page').classList.add('hidden');
+      document.getElementById('admissionForm').classList.remove('hidden');
     });
 
     // Admin Modal
@@ -1397,6 +1508,23 @@
 
     document.getElementById('close-settings-modal').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-pin-gate').classList.remove('hidden');
+      document.getElementById('settingsForm').classList.add('hidden');
+      document.getElementById('settingsPinInput').value = '';
+    });
+
+    document.getElementById('settingsPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('settingsPinSubmit').click();
+      }
+    });
+
+    document.getElementById('adminPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('adminPinSubmit').click();
+      }
     });
 
     document.getElementById('settingsPinSubmit').addEventListener('click', () => {
